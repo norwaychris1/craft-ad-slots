@@ -1,0 +1,39 @@
+{% extends '_layouts/cp.twig' %}
+{% set title = 'Ad Slots'|t('urgesta-ad-slots') %}
+{% set crumbs = [] %}
+{% block actionButton %}
+    <a class="btn submit add icon" href="{{ url('urgesta-ad-slots/new') }}">{{ 'New ad'|t('urgesta-ad-slots') }}</a>
+{% endblock %}
+{% block content %}
+    {% if ads|length %}
+        <table class="data fullwidth">
+            <thead>
+                <tr>
+                    <th>{{ 'Ad'|t('urgesta-ad-slots') }}</th>
+                    <th>{{ 'Slot'|t('urgesta-ad-slots') }}</th>
+                    <th>{{ 'Shows'|t('urgesta-ad-slots') }}</th>
+                    <th>{{ 'Status'|t('urgesta-ad-slots') }}</th>
+                    <th>{{ 'Impressions (30 days)'|t('urgesta-ad-slots') }}</th>
+                    <th>{{ 'Clicks (30 days)'|t('urgesta-ad-slots') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ad in ads %}
+                    {% set t = totals[ad.id] ?? {impressions: 0, clicks: 0} %}
+                    {% set live = ad.enabled and (not ad.startDate or today >= ad.startDate|slice(0, 10)) and (not ad.endDate or today <= ad.endDate|slice(0, 10)) %}
+                    <tr>
+                        <td><a href="{{ url('urgesta-ad-slots/' ~ ad.id) }}">{{ ad.title }}</a></td>
+                        <td><code>{{ ad.slot }}</code></td>
+                        <td>{{ ad.startDate ? ad.startDate|slice(0, 10) : '' }}{{ ad.startDate or ad.endDate ? ' to ' : 'always' }}{{ ad.endDate ? ad.endDate|slice(0, 10) : '' }}</td>
+                        <td>{% if live %}<span class="status green"></span> {{ 'Live'|t('urgesta-ad-slots') }}{% elseif not ad.enabled %}<span class="status"></span> {{ 'Off'|t('urgesta-ad-slots') }}{% else %}<span class="status orange"></span> {{ 'Outside its dates'|t('urgesta-ad-slots') }}{% endif %}</td>
+                        <td>{{ t.impressions|number }}</td>
+                        <td>{{ t.clicks|number }}{% if t.impressions %} ({{ (t.clicks / t.impressions * 100)|number_format(1) }}%){% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="light">{{ 'Show a slot in a template with {{ craft.adSlots.show(\'sidebar\') }}. Counts are daily totals only: no IP address, user agent or cookie is kept.'|t('urgesta-ad-slots') }}</p>
+    {% else %}
+        <p class="zilch">{{ 'No ads yet. Add one, then print its slot in a template with {{ craft.adSlots.show(\'sidebar\') }}.'|t('urgesta-ad-slots') }}</p>
+    {% endif %}
+{% endblock %}

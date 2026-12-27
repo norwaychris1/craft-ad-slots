@@ -1,0 +1,44 @@
+{% extends '_layouts/cp.twig' %}
+{% import '_includes/forms.twig' as forms %}
+{% set title = ad.id ? ad.title : 'New ad'|t('urgesta-ad-slots') %}
+{% set crumbs = [{label: 'Ad Slots'|t('urgesta-ad-slots'), url: url('urgesta-ad-slots')}] %}
+{% set fullPageForm = true %}
+{% set saveShortcutRedirect = 'urgesta-ad-slots' %}
+{% block content %}
+    {{ actionInput('urgesta-ad-slots/ads/save') }}
+    {{ csrfInput() }}
+    {% if ad.id %}{{ hiddenInput('id', ad.id) }}{% endif %}
+
+    {{ forms.textField({label: 'Title'|t('urgesta-ad-slots'), instructions: 'Only you see this.'|t('urgesta-ad-slots'), id: 'title', name: 'title', value: ad.title, required: true, autofocus: true}) }}
+    {{ forms.textField({label: 'Slot'|t('urgesta-ad-slots'), instructions: 'The name you pass to craft.adSlots.show(). Lower case letters, digits and hyphens.'|t('urgesta-ad-slots'), id: 'slot', name: 'slot', value: ad.slot, required: true, placeholder: 'sidebar'}) }}
+    {{ forms.selectField({label: 'Type'|t('urgesta-ad-slots'), id: 'type', name: 'type', value: ad.type, options: isAdmin or ad.type == 'html' ? [{label: 'Image', value: 'image'}, {label: 'HTML (admins only)', value: 'html'}] : [{label: 'Image', value: 'image'}]}) }}
+    {{ forms.elementSelectField({label: 'Image'|t('urgesta-ad-slots'), id: 'assetId', name: 'assetId', elementType: 'craft\\elements\\Asset', elements: assets, limit: 1, viewMode: 'large', criteria: {kind: 'image'}}) }}
+    {% if hiddenAssetId %}
+        {{ hiddenInput('keepAssetId', hiddenAssetId) }}
+        <p class="light">{{ 'This ad uses an image from a volume you cannot view. It stays on the ad unless you choose another image.'|t('urgesta-ad-slots') }}</p>
+    {% endif %}
+    {{ forms.textField({label: 'Alt text'|t('urgesta-ad-slots'), instructions: 'What the image says, for people who cannot see it.'|t('urgesta-ad-slots'), id: 'altText', name: 'altText', value: ad.altText}) }}
+    {% if isAdmin %}
+        {{ forms.textareaField({label: 'HTML'|t('urgesta-ad-slots'), instructions: 'For an HTML ad. Printed as written, so only admins can edit it.'|t('urgesta-ad-slots'), id: 'html', name: 'html', value: ad.html, rows: 6, class: 'code'}) }}
+    {% endif %}
+    {{ forms.textField({label: 'Link'|t('urgesta-ad-slots'), instructions: 'Where a click goes. An image ad links here through this site, so clicks are counted. For an HTML ad the address is saved with the ad, but the HTML decides what a visitor can click.'|t('urgesta-ad-slots'), id: 'url', name: 'url', value: ad.url, required: true, placeholder: 'https://example.com/offer'}) }}
+    <div class="flex">
+        {{ forms.textField({type: 'date', label: 'Start date'|t('urgesta-ad-slots'), id: 'startDate', name: 'startDate', value: ad.startDate ? ad.startDate|slice(0, 10) : '', instructions: 'Optional.'|t('urgesta-ad-slots')}) }}
+        {{ forms.textField({type: 'date', label: 'End date'|t('urgesta-ad-slots'), id: 'endDate', name: 'endDate', value: ad.endDate ? ad.endDate|slice(0, 10) : '', instructions: 'Optional. The ad still shows on this day.'|t('urgesta-ad-slots')}) }}
+    </div>
+    {{ forms.lightswitchField({label: 'Enabled'|t('urgesta-ad-slots'), id: 'enabled', name: 'enabled', on: ad.enabled}) }}
+    {{ forms.textField({label: 'Sort order'|t('urgesta-ad-slots'), instructions: 'When two ads have been shown equally often today, the lower number goes first.'|t('urgesta-ad-slots'), id: 'sortOrder', name: 'sortOrder', type: 'number', value: ad.sortOrder, size: 6}) }}
+
+    {% if daily|length %}
+        <hr>
+        <h2>{{ 'Last days'|t('urgesta-ad-slots') }}</h2>
+        <table class="data">
+            <thead><tr><th>{{ 'Day'|t('urgesta-ad-slots') }}</th><th>{{ 'Impressions'|t('urgesta-ad-slots') }}</th><th>{{ 'Clicks'|t('urgesta-ad-slots') }}</th></tr></thead>
+            <tbody>{% for d in daily %}<tr><td>{{ d.day|slice(0, 10) }}</td><td>{{ d.impressions }}</td><td>{{ d.clicks }}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+    {% if ad.id %}
+        <hr>
+        <button type="submit" class="btn small" name="delete" value="1" formnovalidate onclick="return confirm('{{ 'Delete this ad and its counts?'|t('urgesta-ad-slots')|e('js') }}')">{{ 'Delete'|t('urgesta-ad-slots') }}</button>
+    {% endif %}
+{% endblock %}

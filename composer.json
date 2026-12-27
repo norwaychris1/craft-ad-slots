@@ -1,0 +1,37 @@
+{
+  "name": "urgesta/craft-ad-slots",
+  "description": "Banner and ad slots for Craft CMS: image or HTML ads with dates, rotation, and daily impression and click counts that keep no personal data.",
+  "type": "craft-plugin",
+  "keywords": ["craft", "craftcms", "plugin", "ads", "banner", "advertising", "rotation"],
+  "license": "proprietary",
+  "authors": [{"name": "Urgesta AS"}],
+  "require": {
+    "php": ">=8.2",
+    "craftcms/cms": "^5.0.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "urgesta\\adslots\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "urgesta\\adslots\\tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "handle": "urgesta-ad-slots",
+    "name": "Ad Slots",
+    "developer": "Urgesta AS",
+    "documentationUrl": "https://github.com/norwaychris1/craft-ad-slots/blob/main/README.md",
+    "class": "urgesta\\adslots\\Plugin",
+    "changelogUrl": "https://raw.githubusercontent.com/norwaychris1/craft-ad-slots/main/CHANGELOG.md"
+  },
+  "support": {
+    "issues": "https://github.com/norwaychris1/craft-ad-slots/issues",
+    "docs": "https://github.com/norwaychris1/craft-ad-slots/blob/main/README.md"
+  }
+}
